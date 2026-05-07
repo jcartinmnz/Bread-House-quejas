@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Bread House restaurant feedback and incident management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: submissions
+    description: Customer survey submissions
+  - name: incidents
+    description: Incident management
+  - name: resolutions
+    description: Incident resolutions
+  - name: ai-feedback
+    description: AI solution feedback
+  - name: analytics
+    description: Analytics and reporting
+  - name: admin
+    description: Admin utilities
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,237 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /submissions:
+    post:
+      operationId: createSubmission
+      tags: [submissions]
+      summary: Submit a customer survey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSubmissionBody"
+      responses:
+        "201":
+          description: Submission created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionResult"
+        "400":
+          description: Validation error
+
+  /incidents:
+    get:
+      operationId: getIncidents
+      tags: [incidents]
+      summary: Get active incidents
+      parameters:
+        - name: branch
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get incident detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentDetail"
+        "404":
+          description: Not found
+
+  /resolutions:
+    post:
+      operationId: createResolution
+      tags: [resolutions]
+      summary: Resolve an incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateResolutionBody"
+      responses:
+        "201":
+          description: Resolution saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resolution"
+
+  /ai-feedback:
+    post:
+      operationId: createAiFeedback
+      tags: [ai-feedback]
+      summary: Rate an AI solution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAiFeedbackBody"
+      responses:
+        "201":
+          description: Feedback saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiFeedback"
+
+  /analytics/daily:
+    get:
+      operationId: getAnalyticsDaily
+      tags: [analytics]
+      summary: Get daily analytics
+      parameters:
+        - name: branch
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Daily analytics rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnalyticsDaily"
+
+  /analytics/issues:
+    get:
+      operationId: getAnalyticsIssues
+      tags: [analytics]
+      summary: Get top issue tags by frequency
+      parameters:
+        - name: branch
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Issue tag frequencies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IssueTagCount"
+
+  /analytics/ai-performance:
+    get:
+      operationId: getAnalyticsAiPerformance
+      tags: [analytics]
+      summary: Get AI solution rating distribution
+      parameters:
+        - name: branch
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: AI performance stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiPerformance"
+
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [analytics]
+      summary: Get today summary stats for a branch
+      parameters:
+        - name: branch
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Today summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+
+  /admin/qr/{branch}/{table}:
+    get:
+      operationId: getQrCode
+      tags: [admin]
+      summary: Get QR code PNG for a table
+      parameters:
+        - name: branch
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: table
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: QR code PNG image
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +276,293 @@ components:
       required:
         - status
 
+    CreateSubmissionBody:
+      type: object
+      properties:
+        branch:
+          type: string
+        tableNumber:
+          type: string
+          nullable: true
+        frequency:
+          type: string
+        scoreProduct:
+          type: integer
+          minimum: 1
+          maximum: 10
+        scoreService:
+          type: integer
+          minimum: 1
+          maximum: 10
+        waitAcceptable:
+          type: boolean
+        suggestion:
+          type: string
+      required:
+        - branch
+        - frequency
+        - scoreProduct
+        - scoreService
+        - waitAcceptable
+        - suggestion
+
+    SubmissionResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        isIncident:
+          type: boolean
+      required:
+        - id
+        - isIncident
+
+    Incident:
+      type: object
+      properties:
+        id:
+          type: integer
+        branch:
+          type: string
+        tableNumber:
+          type: string
+          nullable: true
+        frequency:
+          type: string
+        scoreProduct:
+          type: integer
+        scoreService:
+          type: integer
+        waitAcceptable:
+          type: boolean
+        suggestion:
+          type: string
+        sessionOrder:
+          type: integer
+        submittedAt:
+          type: string
+          format: date-time
+        isResolved:
+          type: boolean
+        aiSolution:
+          $ref: "#/components/schemas/AiSolution"
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - branch
+        - scoreProduct
+        - scoreService
+        - waitAcceptable
+        - suggestion
+        - sessionOrder
+        - submittedAt
+        - isResolved
+        - tags
+
+    IncidentDetail:
+      allOf:
+        - $ref: "#/components/schemas/Incident"
+        - type: object
+          properties:
+            resolution:
+              $ref: "#/components/schemas/Resolution"
+              nullable: true
+            aiFeedback:
+              $ref: "#/components/schemas/AiFeedback"
+              nullable: true
+
+    AiSolution:
+      type: object
+      properties:
+        id:
+          type: integer
+        solutionText:
+          type: string
+        modelUsed:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - solutionText
+        - modelUsed
+        - generatedAt
+
+    CreateResolutionBody:
+      type: object
+      properties:
+        submissionId:
+          type: integer
+        resolvedBy:
+          type: string
+        resolutionNote:
+          type: string
+      required:
+        - submissionId
+
+    Resolution:
+      type: object
+      properties:
+        id:
+          type: integer
+        submissionId:
+          type: integer
+        resolvedBy:
+          type: string
+          nullable: true
+        resolutionNote:
+          type: string
+          nullable: true
+        resolvedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - submissionId
+        - resolvedAt
+
+    CreateAiFeedbackBody:
+      type: object
+      properties:
+        aiSolutionId:
+          type: integer
+        submissionId:
+          type: integer
+        rating:
+          type: string
+          enum: [USEFUL, GENERIC, NOT_USEFUL, PARTIALLY_USEFUL]
+        staffComment:
+          type: string
+          nullable: true
+        resolvedBy:
+          type: string
+          nullable: true
+      required:
+        - aiSolutionId
+        - submissionId
+        - rating
+
+    AiFeedback:
+      type: object
+      properties:
+        id:
+          type: integer
+        aiSolutionId:
+          type: integer
+        submissionId:
+          type: integer
+        rating:
+          type: string
+        staffComment:
+          type: string
+          nullable: true
+        resolvedBy:
+          type: string
+          nullable: true
+        ratedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - aiSolutionId
+        - submissionId
+        - rating
+        - ratedAt
+
+    AnalyticsDaily:
+      type: object
+      properties:
+        id:
+          type: integer
+        branch:
+          type: string
+        date:
+          type: string
+          format: date
+        totalSubmissions:
+          type: integer
+        totalIncidents:
+          type: integer
+        totalResolved:
+          type: integer
+        avgProductScore:
+          type: number
+          nullable: true
+        avgServiceScore:
+          type: number
+          nullable: true
+        avgResolutionMins:
+          type: integer
+          nullable: true
+        aiUsefulCount:
+          type: integer
+        aiGenericCount:
+          type: integer
+        aiNotUsefulCount:
+          type: integer
+        topIssueCategory:
+          type: string
+          nullable: true
+      required:
+        - id
+        - branch
+        - date
+        - totalSubmissions
+        - totalIncidents
+        - totalResolved
+        - aiUsefulCount
+        - aiGenericCount
+        - aiNotUsefulCount
+
+    IssueTagCount:
+      type: object
+      properties:
+        tag:
+          type: string
+        count:
+          type: integer
+      required:
+        - tag
+        - count
+
+    AiPerformance:
+      type: object
+      properties:
+        useful:
+          type: integer
+        generic:
+          type: integer
+        notUseful:
+          type: integer
+        partiallyUseful:
+          type: integer
+        total:
+          type: integer
+      required:
+        - useful
+        - generic
+        - notUseful
+        - partiallyUseful
+        - total
+
+    AnalyticsSummary:
+      type: object
+      properties:
+        totalSubmissions:
+          type: integer
+        totalIncidents:
+          type: integer
+        totalResolved:
+          type: integer
+        avgScore:
+          type: number
+          nullable: true
+      required:
+        - totalSubmissions
+        - totalIncidents
+        - totalResolved
