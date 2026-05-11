@@ -1,6 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { logger } from "./logger";
 
+function getClient(): Anthropic {
+  const baseURL = process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL;
+  const apiKey = process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY ?? process.env.ANTHROPIC_API_KEY ?? "placeholder";
+
+  if (baseURL) {
+    return new Anthropic({ baseURL, apiKey });
+  }
+  return new Anthropic({ apiKey });
+}
+
 const SYSTEM_PROMPT = `Eres el asistente de resolución de incidencias de Bread House,
 una cadena de restaurantes en Costa Rica. Tu rol es ayudar al personal de piso
 y administradores — NO al cliente directamente.
@@ -35,13 +45,7 @@ export async function generateSolution(submission: {
   suggestion: string;
   minutesPending: number;
 }) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    logger.warn("ANTHROPIC_API_KEY not set — skipping AI solution generation");
-    return null;
-  }
-
-  const client = new Anthropic({ apiKey });
+  const client = getClient();
 
   const userMessage = `Sucursal: ${submission.branch}
 Mesa: ${submission.tableNumber ?? "No especificada"}
@@ -54,8 +58,8 @@ Comentario del cliente: "${submission.suggestion}"
 Genera la recomendación de resolución para el personal.`;
 
   const response = await client.messages.create({
-    model: "claude-sonnet-4-5",
-    max_tokens: 400,
+    model: "claude-sonnet-4-6",
+    max_tokens: 600,
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: userMessage }],
   });
@@ -65,7 +69,7 @@ Genera la recomendación de resolución para el personal.`;
 
   return {
     solutionText: text,
-    modelUsed: "claude-sonnet-4-5",
+    modelUsed: "claude-sonnet-4-6",
     promptTokens: response.usage.input_tokens,
     completionTokens: response.usage.output_tokens,
   };
@@ -84,14 +88,11 @@ const VALID_TAGS = [
 ];
 
 export async function generateTags(suggestion: string): Promise<string[]> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return ["otro"];
-
-  const client = new Anthropic({ apiKey });
+  const client = getClient();
 
   try {
     const response = await client.messages.create({
-      model: "claude-haiku-3-5",
+      model: "claude-haiku-4-5",
       max_tokens: 100,
       messages: [
         {

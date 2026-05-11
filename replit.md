@@ -1,36 +1,53 @@
-# [Project name]
+# Bread House
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Full-stack restaurant feedback and incident management platform for a Costa Rican restaurant chain.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080, proxied at `/api`)
+- `pnpm --filter @workspace/breadhouse run dev` — run the frontend (proxied at `/`)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `DATABASE_URL`, `SESSION_SECRET`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`, `AI_INTEGRATIONS_ANTHROPIC_API_KEY`
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite + TailwindCSS + Wouter + TanStack Query + Recharts
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
+- AI: Anthropic Claude via Replit AI Integrations proxy (`claude-sonnet-4-6` for solutions, `claude-haiku-4-5` for tagging)
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — API contract (source of truth)
+- `lib/db/src/schema/` — Drizzle DB schema (6 tables: submissions, ai_solutions, resolutions, ai_feedback, analytics_daily, issue_tags)
+- `lib/api-client-react/src/generated/` — generated React Query hooks and Zod schemas
+- `artifacts/api-server/src/routes/` — Express route handlers
+- `artifacts/api-server/src/lib/ai-solutions.ts` — AI solution + tag generation via Anthropic
+- `artifacts/breadhouse/src/pages/` — frontend pages (CustomerForm, StaffDashboard, AdminAnalytics, QRGenerator)
+- `artifacts/breadhouse/src/lib/severity.ts` — severity color helpers
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- AI solution generation is **background/async** — submission returns immediately with `{id, isIncident}`, AI runs in the background and is polled by the staff dashboard every 5s
+- The staff dashboard polls incidents every 15s and individual incident detail every 5s for live AI solution updates
+- Incident detection threshold: avg(scoreProduct, scoreService) ≤ 6.5 OR waitAcceptable=false
+- Password for `/staff` and `/admin` is `breadhouse2026` (stored in sessionStorage key `staff_auth`)
+- Analytics are pre-aggregated in `analytics_daily` table; export endpoint streams CSV directly
+- AI uses Replit AI Integrations proxy (not direct Anthropic key) — billed to Replit credits
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Three views accessible from `/`:
+- **`/encuesta`** — Mobile-first customer survey form (6 steps: branch, frequency, product score, service score, wait time, comment). Detects incidents and notifies staff in real time.
+- **`/staff`** — Password-gated incident dashboard. Left sidebar lists active incidents sorted by priority. Right panel shows AI resolution suggestions, resolution form, and AI feedback rating.
+- **`/admin`** — Password-gated analytics. Trend charts, top issues bar chart, AI performance pie chart, CSV export, and `/admin/qr` for QR code generation.
 
 ## User preferences
 
@@ -38,7 +55,10 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Run `pnpm --filter @workspace/api-spec run codegen` after ANY change to `openapi.yaml`. The script also patches `lib/api-zod/src/index.ts` post-codegen (orval overwrites it with broken exports).
+- Do not add `temperature`, `top_p`, or `top_k` to `claude-opus-4-7` API calls — they return 400 errors.
+- `AI_INTEGRATIONS_ANTHROPIC_API_KEY` is a dummy string set by Replit; `AI_INTEGRATIONS_ANTHROPIC_BASE_URL` is the real proxy URL. Both are auto-set via `setupReplitAIIntegrations`.
+- The Recharts `BarChart` with `layout="vertical"` needs `left` margin to show Y-axis labels.
 
 ## Pointers
 
