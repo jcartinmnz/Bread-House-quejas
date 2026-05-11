@@ -7,6 +7,7 @@ import CustomerForm from "@/pages/CustomerForm";
 import StaffDashboard from "@/pages/StaffDashboard";
 import AdminAnalytics from "@/pages/AdminAnalytics";
 import QRGenerator from "@/pages/QRGenerator";
+import DevNav from "@/components/DevNav";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,7 +36,12 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          <div className="flex flex-col min-h-screen">
+            <DevNav />
+            <div className="flex-1">
+              <Router />
+            </div>
+          </div>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>
