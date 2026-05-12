@@ -16,7 +16,7 @@ export default function DevNav() {
     >
       <span
         className="text-xs font-bold tracking-wider mr-3"
-        style={{ color: "#C8773A", fontFamily: "'DM Mono', monospace" }}
+        style={{ color: "#C9A227", fontFamily: "'DM Mono', monospace" }}
       >
         BREAD HOUSE
       </span>
@@ -29,7 +29,7 @@ export default function DevNav() {
             className="px-3 py-1 rounded text-xs font-semibold transition-all"
             style={{
               fontFamily: "'DM Sans', sans-serif",
-              background: active ? "#C8773A" : "transparent",
+              background: active ? "#C9A227" : "transparent",
               color: active ? "#fff" : "#9A8A7A",
             }}
           >

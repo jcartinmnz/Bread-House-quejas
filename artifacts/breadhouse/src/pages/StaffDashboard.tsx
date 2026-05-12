@@ -48,7 +48,7 @@ function PasswordGate({ onAuth }: { onAuth: () => void }) {
           data-testid="btn-login"
           onClick={submit}
           className="w-full py-3 rounded-xl font-semibold text-white transition-all"
-          style={{ background: "#C8773A", fontFamily: "'DM Sans', sans-serif" }}
+          style={{ background: "#C9A227", fontFamily: "'DM Sans', sans-serif" }}
         >
           Ingresar
         </button>
@@ -60,14 +60,14 @@ function PasswordGate({ onAuth }: { onAuth: () => void }) {
 function AISolutionCard({ solution }: { solution: { solutionText: string } | null }) {
   if (!solution) {
     return (
-      <div className="rounded-xl p-4 mb-4" style={{ border: "1.5px solid #C8773A40", background: "#C8773A08" }}>
+      <div className="rounded-xl p-4 mb-4" style={{ border: "1.5px solid #C9A22740", background: "#C9A22708" }}>
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs font-bold tracking-wider" style={{ color: "#C8773A", fontFamily: "'DM Mono', monospace" }}>RECOMENDACION DEL SISTEMA</span>
+          <span className="text-xs font-bold tracking-wider" style={{ color: "#C9A227", fontFamily: "'DM Mono', monospace" }}>RECOMENDACION DEL SISTEMA</span>
         </div>
         <div className="space-y-2">
-          <div className="h-3 rounded animate-pulse" style={{ background: "#C8773A20", width: "80%" }} />
-          <div className="h-3 rounded animate-pulse" style={{ background: "#C8773A20", width: "65%" }} />
-          <div className="h-3 rounded animate-pulse" style={{ background: "#C8773A20", width: "72%" }} />
+          <div className="h-3 rounded animate-pulse" style={{ background: "#C9A22720", width: "80%" }} />
+          <div className="h-3 rounded animate-pulse" style={{ background: "#C9A22720", width: "65%" }} />
+          <div className="h-3 rounded animate-pulse" style={{ background: "#C9A22720", width: "72%" }} />
         </div>
         <p className="text-xs mt-3" style={{ color: "#6A5A4A", fontFamily: "'DM Sans', sans-serif" }}>Generando recomendación...</p>
       </div>
@@ -77,9 +77,9 @@ function AISolutionCard({ solution }: { solution: { solutionText: string } | nul
   const sections = solution.solutionText.split(/\n(?=ACCIÓN INMEDIATA|OPCIONES DE SOLUCIÓN|FRASE SUGERIDA)/).filter(Boolean);
 
   return (
-    <div className="rounded-xl p-4 mb-4" style={{ border: "1.5px solid #C8773A", background: "#C8773A08" }}>
+    <div className="rounded-xl p-4 mb-4" style={{ border: "1.5px solid #C9A227", background: "#C9A22708" }}>
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-xs font-bold tracking-wider" style={{ color: "#C8773A", fontFamily: "'DM Mono', monospace" }}>RECOMENDACION DEL SISTEMA</span>
+        <span className="text-xs font-bold tracking-wider" style={{ color: "#C9A227", fontFamily: "'DM Mono', monospace" }}>RECOMENDACION DEL SISTEMA</span>
       </div>
       <div className="space-y-3">
         {sections.map((section, i) => {
@@ -88,7 +88,7 @@ function AISolutionCard({ solution }: { solution: { solutionText: string } | nul
           const body = lines.slice(1).join("\n").trim();
           return (
             <div key={i}>
-              <p className="text-xs font-bold mb-1" style={{ color: "#C8773A", fontFamily: "'DM Mono', monospace" }}>{title}</p>
+              <p className="text-xs font-bold mb-1" style={{ color: "#C9A227", fontFamily: "'DM Mono', monospace" }}>{title}</p>
               <p className="text-sm whitespace-pre-wrap leading-relaxed" style={{ color: "#D0C0B0", fontFamily: "'DM Sans', sans-serif" }}>{body}</p>
             </div>
           );
@@ -123,11 +123,11 @@ function IncidentCard({
       className="w-full text-left p-3 rounded-xl mb-2 transition-all animate-slide-in"
       style={{
         background: isSelected ? "#2A1E12" : "#1A1208",
-        border: `1.5px solid ${isSelected ? "#C8773A" : "#2A2018"}`,
+        border: `1.5px solid ${isSelected ? "#C9A227" : "#2A2018"}`,
       }}
     >
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-xs font-bold" style={{ color: "#C8773A", fontFamily: "'DM Mono', monospace" }}>
+        <span className="text-xs font-bold" style={{ color: "#C9A227", fontFamily: "'DM Mono', monospace" }}>
           #{incident.sessionOrder} PRIORIDAD
         </span>
         <div className="flex items-center gap-1.5">
@@ -219,7 +219,7 @@ function DetailPanel({ id }: { id: number }) {
   if (isLoading) {
     return (
       <div className="flex-1 p-6 flex items-center justify-center">
-        <div className="animate-spin w-6 h-6 rounded-full border-2 border-transparent" style={{ borderTopColor: "#C8773A" }} />
+        <div className="animate-spin w-6 h-6 rounded-full border-2 border-transparent" style={{ borderTopColor: "#C9A227" }} />
       </div>
     );
   }
@@ -234,7 +234,7 @@ function DetailPanel({ id }: { id: number }) {
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-2">
-          <span className="text-sm font-bold" style={{ color: "#C8773A", fontFamily: "'DM Mono', monospace" }}>
+          <span className="text-sm font-bold" style={{ color: "#C9A227", fontFamily: "'DM Mono', monospace" }}>
             #{incident.sessionOrder} PRIORIDAD
           </span>
           <span className="text-xs px-2 py-1 rounded-full" style={{ background: incident.isResolved ? "#4CAF7D25" : "#E5534B25", color: incident.isResolved ? "#4CAF7D" : "#E5534B", fontFamily: "'DM Mono', monospace" }}>
@@ -340,9 +340,9 @@ function DetailPanel({ id }: { id: number }) {
                     onClick={() => setFeedbackRating(key)}
                     className="py-2 px-3 rounded-lg text-sm font-medium transition-all"
                     style={{
-                      background: feedbackRating === key ? "#C8773A" : "#0E0B08",
+                      background: feedbackRating === key ? "#C9A227" : "#0E0B08",
                       color: feedbackRating === key ? "#fff" : "#9A8A7A",
-                      border: `1px solid ${feedbackRating === key ? "#C8773A" : "#2A2018"}`,
+                      border: `1px solid ${feedbackRating === key ? "#C9A227" : "#2A2018"}`,
                       fontFamily: "'DM Sans', sans-serif",
                     }}
                   >
@@ -365,7 +365,7 @@ function DetailPanel({ id }: { id: number }) {
                 disabled={!feedbackRating || createFeedback.isPending}
                 className="w-full py-2.5 rounded-xl font-semibold transition-all"
                 style={{
-                  background: feedbackRating ? "#C8773A" : "#2A2018",
+                  background: feedbackRating ? "#C9A227" : "#2A2018",
                   color: feedbackRating ? "#fff" : "#6A5A4A",
                   fontFamily: "'DM Sans', sans-serif",
                 }}
@@ -428,7 +428,7 @@ export default function StaffDashboard() {
             <p className="text-xs" style={{ color: "#6A5A4A", fontFamily: "'DM Mono', monospace" }}>RESUEL.</p>
           </div>
           <div className="p-3 text-center">
-            <p className="text-xl font-bold" style={{ color: "#C8773A", fontFamily: "'DM Mono', monospace" }}>
+            <p className="text-xl font-bold" style={{ color: "#C9A227", fontFamily: "'DM Mono', monospace" }}>
               {avgScore ? avgScore.toFixed(1) : "–"}
             </p>
             <p className="text-xs" style={{ color: "#6A5A4A", fontFamily: "'DM Mono', monospace" }}>SCORE</p>

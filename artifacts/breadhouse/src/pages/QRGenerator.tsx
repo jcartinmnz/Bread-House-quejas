@@ -30,7 +30,7 @@ export default function QRGenerator() {
   return (
     <div className="min-h-screen" style={{ background: "#0E0B08", fontFamily: "'Inter', sans-serif" }}>
       <div className="sticky top-0 z-10 px-6 py-4 flex items-center gap-4 border-b" style={{ background: "#0E0B08", borderColor: "#2A2018" }}>
-        <button onClick={() => setLocation("/admin")} className="text-sm" style={{ color: "#C8773A" }}>
+        <button onClick={() => setLocation("/admin")} className="text-sm" style={{ color: "#C9A227" }}>
           ← Volver al admin
         </button>
         <h1 className="text-base font-bold text-white tracking-wider">GENERADOR DE QR</h1>
@@ -71,7 +71,7 @@ export default function QRGenerator() {
             onClick={() => setShowQR(true)}
             disabled={!table.trim()}
             className="w-full py-3 rounded-xl font-semibold text-white transition-all mb-4"
-            style={{ background: table.trim() ? "#C8773A" : "#2A2018", color: table.trim() ? "#fff" : "#6A5A4A" }}
+            style={{ background: table.trim() ? "#C9A227" : "#2A2018", color: table.trim() ? "#fff" : "#6A5A4A" }}
           >
             Generar QR
           </button>
@@ -97,7 +97,7 @@ export default function QRGenerator() {
                   data-testid="btn-download-qr"
                   onClick={handleDownload}
                   className="flex-1 py-2.5 rounded-xl font-semibold text-white text-sm"
-                  style={{ background: "#C8773A" }}
+                  style={{ background: "#C9A227" }}
                 >
                   Descargar PNG
                 </button>

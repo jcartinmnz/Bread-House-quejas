@@ -32,7 +32,7 @@ function PasswordGate({ onAuth }: { onAuth: () => void }) {
         <p className="text-sm mb-6" style={{ color: "#6A5A4A" }}>Acceso al panel de analítica</p>
         <input data-testid="input-password" type="password" value={pwd} onChange={e => { setPwd(e.target.value); setError(false); }} onKeyDown={e => e.key === "Enter" && submit()} placeholder="Contraseña" className="w-full px-4 py-3 rounded-xl mb-3 text-white outline-none" style={{ background: "#0E0B08", border: `1.5px solid ${error ? "#E5534B" : "#2A2018"}` }} />
         {error && <p className="text-sm mb-3" style={{ color: "#E5534B" }}>Contraseña incorrecta</p>}
-        <button data-testid="btn-login" onClick={submit} className="w-full py-3 rounded-xl font-semibold text-white" style={{ background: "#C8773A" }}>Ingresar</button>
+        <button data-testid="btn-login" onClick={submit} className="w-full py-3 rounded-xl font-semibold text-white" style={{ background: "#C9A227" }}>Ingresar</button>
       </div>
     </div>
   );
@@ -86,7 +86,7 @@ export default function AdminAnalytics() {
     { name: "Útil", value: aiPerf.useful, fill: "#4CAF7D" },
     { name: "Genérica", value: aiPerf.generic, fill: "#F0C040" },
     { name: "No útil", value: aiPerf.notUseful, fill: "#E5534B" },
-    { name: "Parcial", value: aiPerf.partiallyUseful, fill: "#C8773A" },
+    { name: "Parcial", value: aiPerf.partiallyUseful, fill: "#C9A227" },
   ].filter(d => d.value > 0) : [];
 
   const notUsefulPct = aiPerf && aiPerf.total > 0 ? (aiPerf.notUseful / aiPerf.total) * 100 : 0;
@@ -109,7 +109,7 @@ export default function AdminAnalytics() {
       <div className="sticky top-0 z-10 px-6 py-4 flex items-center justify-between border-b" style={{ background: "#0E0B08", borderColor: "#2A2018" }}>
         <h1 className="text-base font-bold text-white tracking-wider">BREAD HOUSE ADMIN</h1>
         <div className="flex items-center gap-3">
-          <button onClick={() => setLocation("/admin/qr")} className="px-4 py-2 rounded-lg text-sm font-medium transition-all" style={{ background: "#1A1410", color: "#C8773A", border: "1px solid #C8773A40" }}>
+          <button onClick={() => setLocation("/admin/qr")} className="px-4 py-2 rounded-lg text-sm font-medium transition-all" style={{ background: "#1A1410", color: "#C9A227", border: "1px solid #C9A22740" }}>
             Generador QR
           </button>
           <select
@@ -132,7 +132,7 @@ export default function AdminAnalytics() {
             <StatCard label="ENCUESTAS" value={summary?.totalSubmissions ?? 0} color="#D0C0B0" />
             <StatCard label="INCIDENCIAS" value={summary?.totalIncidents ?? 0} color="#E5534B" />
             <StatCard label="RESUELTAS" value={summary?.totalResolved ?? 0} color="#4CAF7D" />
-            <StatCard label="SCORE PROMEDIO" value={summary?.avgScore != null ? summary.avgScore.toFixed(1) : "–"} color="#C8773A" />
+            <StatCard label="SCORE PROMEDIO" value={summary?.avgScore != null ? summary.avgScore.toFixed(1) : "–"} color="#C9A227" />
           </div>
         </section>
 
@@ -152,7 +152,7 @@ export default function AdminAnalytics() {
                   <YAxis tick={{ fill: "#6A5A4A", fontSize: 11 }} />
                   <Tooltip contentStyle={{ background: "#1A1410", border: "1px solid #2A2018", color: "#D0C0B0" }} />
                   <Line type="monotone" dataKey="incidents" stroke="#E5534B" strokeWidth={2} dot={false} name="Incidencias" />
-                  <Line type="monotone" dataKey="submissions" stroke="#C8773A" strokeWidth={2} dot={false} name="Encuestas" />
+                  <Line type="monotone" dataKey="submissions" stroke="#C9A227" strokeWidth={2} dot={false} name="Encuestas" />
                 </LineChart>
               </ResponsiveContainer>
             )}
@@ -176,7 +176,7 @@ export default function AdminAnalytics() {
                   <Tooltip contentStyle={{ background: "#1A1410", border: "1px solid #2A2018", color: "#D0C0B0" }} />
                   <Bar dataKey="count" name="Frecuencia" radius={[0, 4, 4, 0]}>
                     {issues.map((_: any, i: number) => (
-                      <Cell key={i} fill={i === 0 ? "#E5534B" : i === 1 ? "#F0C040" : "#C8773A"} />
+                      <Cell key={i} fill={i === 0 ? "#E5534B" : i === 1 ? "#F0C040" : "#C9A227"} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -274,7 +274,7 @@ export default function AdminAnalytics() {
               data-testid="btn-export-csv"
               onClick={handleExport}
               className="px-6 py-3 rounded-xl font-semibold text-white transition-all"
-              style={{ background: "#C8773A" }}
+              style={{ background: "#C9A227" }}
             >
               Descargar CSV
             </button>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearch } from "wouter";
 import { useCreateSubmission } from "@workspace/api-client-react";
 
+const A = "#C9A227";
 const BRANCHES = ["Cartago", "Escazú", "Pinares de Curridabat", "San Pedro", "Tres Ríos"];
 const FREQUENCIES = [
   "Varias veces por semana",
@@ -46,16 +47,18 @@ export default function CustomerForm() {
   const displayBranch = form.branch || (urlBranch ? urlBranch.charAt(0).toUpperCase() + urlBranch.slice(1) : "");
   const displayTable = form.tableNumber || urlTable;
 
-  const TOTAL_STEPS = 6;
+  // Steps: 0=branch, 1=table, 2=frequency, 3=scoreProduct, 4=scoreService, 5=wait, 6=suggestion
+  const TOTAL_STEPS = 7;
 
   const canProceed = () => {
     switch (step) {
       case 0: return form.branch !== "";
-      case 1: return form.frequency !== "";
-      case 2: return form.scoreProduct !== null;
-      case 3: return form.scoreService !== null;
-      case 4: return form.waitAcceptable !== null;
-      case 5: return form.suggestion.trim().length > 0;
+      case 1: return form.tableNumber.trim() !== "";
+      case 2: return form.frequency !== "";
+      case 3: return form.scoreProduct !== null;
+      case 4: return form.scoreService !== null;
+      case 5: return form.waitAcceptable !== null;
+      case 6: return form.suggestion.trim().length > 0;
       default: return false;
     }
   };
@@ -85,8 +88,8 @@ export default function CustomerForm() {
       <div className="min-h-screen flex flex-col items-center justify-center px-6 py-12" style={{ background: "#FBF7F2" }}>
         <div className="w-full max-w-sm text-center">
           <div className="mb-6">
-            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: "#C8773A20" }}>
-              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" style={{ color: "#C8773A" }}>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: `${A}20` }}>
+              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" style={{ color: A }}>
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} stroke="currentColor" d="M5 13l4 4L19 7" />
               </svg>
             </div>
@@ -112,7 +115,7 @@ export default function CustomerForm() {
       {/* Header */}
       <div className="px-5 pt-6 pb-4">
         {(displayBranch || displayTable) && (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4 text-sm font-medium" style={{ background: "#C8773A15", color: "#C8773A", fontFamily: "'DM Sans', sans-serif" }}>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-4 text-sm font-medium" style={{ background: `${A}18`, color: A, fontFamily: "'DM Sans', sans-serif" }}>
             {displayTable && <span>Mesa {displayTable}</span>}
             {displayTable && displayBranch && <span>·</span>}
             {displayBranch && <span>{displayBranch}</span>}
@@ -140,7 +143,7 @@ export default function CustomerForm() {
           <div className="h-1.5 rounded-full" style={{ background: "#E8DDD0" }}>
             <div
               className="h-full rounded-full transition-all duration-300"
-              style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%`, background: "#C8773A" }}
+              style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%`, background: A }}
             />
           </div>
         </div>
@@ -148,6 +151,7 @@ export default function CustomerForm() {
 
       {/* Question area */}
       <div className="flex-1 px-5 pb-4">
+
         {/* Q1 - Branch */}
         {step === 0 && (
           <div>
@@ -163,9 +167,9 @@ export default function CustomerForm() {
                   className="w-full text-left px-4 py-3.5 rounded-xl border-2 transition-all font-medium text-base"
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
-                    borderColor: form.branch === branch ? "#C8773A" : "#E8DDD0",
-                    background: form.branch === branch ? "#C8773A10" : "#fff",
-                    color: form.branch === branch ? "#C8773A" : "#1A1410",
+                    borderColor: form.branch === branch ? A : "#E8DDD0",
+                    background: form.branch === branch ? `${A}12` : "#fff",
+                    color: form.branch === branch ? A : "#1A1410",
                   }}
                 >
                   {branch}
@@ -175,8 +179,36 @@ export default function CustomerForm() {
           </div>
         )}
 
-        {/* Q2 - Frequency */}
+        {/* Q2 - Table number */}
         {step === 1 && (
+          <div>
+            <h2 className="text-lg font-semibold mb-2" style={{ fontFamily: "'Lora', serif", color: "#1A1410" }}>
+              ¿Cuál es el número de su mesa?
+            </h2>
+            <p className="text-sm mb-6" style={{ color: "#9A8A7A", fontFamily: "'DM Sans', sans-serif" }}>
+              Encontrará el número en la tarjeta sobre su mesa.
+            </p>
+            <input
+              data-testid="input-table-number"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              value={form.tableNumber}
+              onChange={e => setForm(f => ({ ...f, tableNumber: e.target.value }))}
+              placeholder="ej. 7"
+              className="w-full px-5 py-5 rounded-2xl border-2 outline-none text-3xl font-bold text-center transition-all"
+              style={{
+                fontFamily: "'DM Sans', sans-serif",
+                borderColor: form.tableNumber.trim() ? A : "#E8DDD0",
+                background: form.tableNumber.trim() ? `${A}08` : "#fff",
+                color: "#1A1410",
+              }}
+            />
+          </div>
+        )}
+
+        {/* Q3 - Frequency */}
+        {step === 2 && (
           <div>
             <h2 className="text-lg font-semibold mb-4" style={{ fontFamily: "'Lora', serif", color: "#1A1410" }}>
               ¿Con qué frecuencia nos visitas?
@@ -190,9 +222,9 @@ export default function CustomerForm() {
                   className="w-full text-left px-4 py-3.5 rounded-xl border-2 transition-all font-medium text-base"
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
-                    borderColor: form.frequency === freq ? "#C8773A" : "#E8DDD0",
-                    background: form.frequency === freq ? "#C8773A10" : "#fff",
-                    color: form.frequency === freq ? "#C8773A" : "#1A1410",
+                    borderColor: form.frequency === freq ? A : "#E8DDD0",
+                    background: form.frequency === freq ? `${A}12` : "#fff",
+                    color: form.frequency === freq ? A : "#1A1410",
                   }}
                 >
                   {freq}
@@ -202,8 +234,8 @@ export default function CustomerForm() {
           </div>
         )}
 
-        {/* Q3 - Score Product */}
-        {step === 2 && (
+        {/* Q4 - Score Product */}
+        {step === 3 && (
           <div>
             <h2 className="text-lg font-semibold mb-2" style={{ fontFamily: "'Lora', serif", color: "#1A1410" }}>
               En una escala del 1 al 10, ¿Qué tan satisfecho quedó usted con la calidad de los productos solicitados?
@@ -217,8 +249,8 @@ export default function CustomerForm() {
                   onClick={() => setForm(f => ({ ...f, scoreProduct: n }))}
                   className="aspect-square rounded-xl border-2 text-xl font-bold transition-all"
                   style={{
-                    borderColor: form.scoreProduct === n ? "#C8773A" : "#E8DDD0",
-                    background: form.scoreProduct === n ? "#C8773A" : "#fff",
+                    borderColor: form.scoreProduct === n ? A : "#E8DDD0",
+                    background: form.scoreProduct === n ? A : "#fff",
                     color: form.scoreProduct === n ? "#fff" : "#1A1410",
                     fontFamily: "'DM Sans', sans-serif",
                   }}
@@ -230,8 +262,8 @@ export default function CustomerForm() {
           </div>
         )}
 
-        {/* Q4 - Score Service */}
-        {step === 3 && (
+        {/* Q5 - Score Service */}
+        {step === 4 && (
           <div>
             <h2 className="text-lg font-semibold mb-2" style={{ fontFamily: "'Lora', serif", color: "#1A1410" }}>
               En una escala del 1 al 10, ¿Qué tan satisfecho quedó usted con la calidez y cordialidad del trato recibido por parte de nuestros colaboradores?
@@ -245,8 +277,8 @@ export default function CustomerForm() {
                   onClick={() => setForm(f => ({ ...f, scoreService: n }))}
                   className="aspect-square rounded-xl border-2 text-xl font-bold transition-all"
                   style={{
-                    borderColor: form.scoreService === n ? "#C8773A" : "#E8DDD0",
-                    background: form.scoreService === n ? "#C8773A" : "#fff",
+                    borderColor: form.scoreService === n ? A : "#E8DDD0",
+                    background: form.scoreService === n ? A : "#fff",
                     color: form.scoreService === n ? "#fff" : "#1A1410",
                     fontFamily: "'DM Sans', sans-serif",
                   }}
@@ -258,8 +290,8 @@ export default function CustomerForm() {
           </div>
         )}
 
-        {/* Q5 - Wait Acceptable */}
-        {step === 4 && (
+        {/* Q6 - Wait Acceptable */}
+        {step === 5 && (
           <div>
             <h2 className="text-lg font-semibold mb-6" style={{ fontFamily: "'Lora', serif", color: "#1A1410" }}>
               ¿El tiempo de espera de los productos solicitados lo considera aceptable?
@@ -295,8 +327,8 @@ export default function CustomerForm() {
           </div>
         )}
 
-        {/* Q6 - Suggestion */}
-        {step === 5 && (
+        {/* Q7 - Suggestion */}
+        {step === 6 && (
           <div>
             <h2 className="text-lg font-semibold mb-2" style={{ fontFamily: "'Lora', serif", color: "#1A1410" }}>
               ¿Alguna sugerencia adicional que realizarías para mejorar tu experiencia a la hora de venir a comer a Bread House?
@@ -311,7 +343,7 @@ export default function CustomerForm() {
               className="w-full px-4 py-3 rounded-xl border-2 outline-none resize-none transition-all text-base"
               style={{
                 fontFamily: "'DM Sans', sans-serif",
-                borderColor: form.suggestion.trim() ? "#C8773A" : "#E8DDD0",
+                borderColor: form.suggestion.trim() ? A : "#E8DDD0",
                 background: "#fff",
                 color: "#1A1410",
               }}
@@ -341,7 +373,7 @@ export default function CustomerForm() {
               className="flex-1 py-3.5 rounded-xl font-semibold text-base transition-all"
               style={{
                 fontFamily: "'DM Sans', sans-serif",
-                background: canProceed() ? "#C8773A" : "#E8DDD0",
+                background: canProceed() ? A : "#E8DDD0",
                 color: canProceed() ? "#fff" : "#9A8A7A",
                 cursor: canProceed() ? "pointer" : "not-allowed",
               }}
@@ -356,7 +388,7 @@ export default function CustomerForm() {
               className="flex-1 py-3.5 rounded-xl font-semibold text-base transition-all flex items-center justify-center gap-2"
               style={{
                 fontFamily: "'DM Sans', sans-serif",
-                background: canProceed() && !mutation.isPending ? "#C8773A" : "#E8DDD0",
+                background: canProceed() && !mutation.isPending ? A : "#E8DDD0",
                 color: canProceed() && !mutation.isPending ? "#fff" : "#9A8A7A",
                 cursor: canProceed() && !mutation.isPending ? "pointer" : "not-allowed",
               }}
