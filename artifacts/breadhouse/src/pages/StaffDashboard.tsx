@@ -410,7 +410,29 @@ export default function StaffDashboard() {
     };
   }, [audioReady]);
 
-  // Play a sound when a new, unresolved incident (negative complaint) arrives.
+  // Real-time push from the server: ring immediately when a new incident is created.
+  const qc = useQueryClient();
+  const soundOnRef = useRef(soundOn);
+  soundOnRef.current = soundOn;
+  useEffect(() => {
+    if (!authed) return;
+    const es = new EventSource("/api/events/incidents");
+    es.addEventListener("incident", (e) => {
+      try {
+        const evt = JSON.parse((e as MessageEvent).data) as { id: number; branch: string };
+        if (seenIdsRef.current.has(evt.id)) return;
+        if (branch !== "Todos" && evt.branch !== branch) return;
+        seenIdsRef.current.add(evt.id);
+        if (soundOnRef.current) playAlertSound();
+        qc.invalidateQueries({ queryKey: ["/api/incidents"] });
+      } catch {
+        /* ignore malformed event */
+      }
+    });
+    return () => es.close();
+  }, [authed, branch, qc]);
+
+  // Fallback (if the live connection drops): detect new incidents on each poll.
   useEffect(() => {
     const key = branch;
     if (baselineKeyRef.current !== key) {
