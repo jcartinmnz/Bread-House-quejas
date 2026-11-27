@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   useGetIncidents,
   useGetIncident,
@@ -10,6 +10,7 @@ import {
 import type { Incident } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getSeverityColor, getSeverityBg, formatTimeAgo } from "@/lib/severity";
+import { playAlertSound, unlockAudio, isAudioUnlocked } from "@/lib/notification-sound";
 
 const BRANCHES = ["Todos", "Cartago", "Escazú", "Pinares de Curridabat", "San Pedro", "Tres Ríos"];
 const ADMIN_PASSWORD = "breadhouse2026";
@@ -20,6 +21,7 @@ function PasswordGate({ onAuth }: { onAuth: () => void }) {
 
   const submit = () => {
     if (pwd === ADMIN_PASSWORD) {
+      unlockAudio();
       sessionStorage.setItem("staff_auth", "1");
       onAuth();
     } else {
@@ -391,6 +393,46 @@ export default function StaffDashboard() {
     { query: { queryKey: getGetIncidentsQueryKey({ branch: branchParam }), refetchInterval: 15000 } },
   );
 
+  const [soundOn, setSoundOn] = useState(() => localStorage.getItem("staff_sound") !== "0");
+  const [audioReady, setAudioReady] = useState(() => isAudioUnlocked());
+  const seenIdsRef = useRef<Set<number>>(new Set());
+  const baselineKeyRef = useRef<string | null>(null);
+
+  // Any click/key on the page unlocks audio (browser autoplay policy).
+  useEffect(() => {
+    if (audioReady) return;
+    const unlock = () => { unlockAudio(); setAudioReady(true); };
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, [audioReady]);
+
+  // Play a sound when a new, unresolved incident (negative complaint) arrives.
+  useEffect(() => {
+    const key = branch;
+    if (baselineKeyRef.current !== key) {
+      // First load or branch filter changed: record current incidents silently.
+      if (incidents.length > 0 || baselineKeyRef.current === null) {
+        incidents.forEach(i => seenIdsRef.current.add(i.id));
+        baselineKeyRef.current = key;
+      }
+      return;
+    }
+    const fresh = incidents.filter(i => !seenIdsRef.current.has(i.id));
+    fresh.forEach(i => seenIdsRef.current.add(i.id));
+    if (soundOn && fresh.some(i => !i.isResolved)) playAlertSound();
+  }, [incidents, branch, soundOn]);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    localStorage.setItem("staff_sound", next ? "1" : "0");
+    if (next) { unlockAudio(); setAudioReady(true); playAlertSound(); }
+  };
+
   const active = incidents.filter(i => !i.isResolved);
   const resolved = incidents.filter(i => i.isResolved);
   const avgScore = active.length > 0
@@ -405,7 +447,23 @@ export default function StaffDashboard() {
       <div className="w-72 flex-shrink-0 flex flex-col border-r overflow-hidden" style={{ borderColor: "#2A2018", background: "#0E0B08" }}>
         {/* Header */}
         <div className="p-4 border-b" style={{ borderColor: "#2A2018" }}>
-          <h1 className="text-sm font-bold tracking-wider text-white" style={{ fontFamily: "'DM Mono', monospace" }}>BREAD HOUSE STAFF</h1>
+          <div className="flex items-center justify-between">
+            <h1 className="text-sm font-bold tracking-wider text-white" style={{ fontFamily: "'DM Mono', monospace" }}>BREAD HOUSE STAFF</h1>
+            <button
+              data-testid="btn-toggle-sound"
+              onClick={toggleSound}
+              title={soundOn ? "Silenciar alertas" : "Activar sonido de alertas"}
+              className="text-xs px-2 py-1 rounded-md"
+              style={{ background: soundOn ? "#C9A22725" : "#2A2018", color: soundOn ? "#C9A227" : "#6A5A4A", fontFamily: "'DM Mono', monospace" }}
+            >
+              {soundOn ? "🔔 ON" : "🔕 OFF"}
+            </button>
+          </div>
+          {soundOn && !audioReady && (
+            <p className="mt-2 text-xs" style={{ color: "#C9A227", fontFamily: "'DM Sans', sans-serif" }}>
+              Haz clic en cualquier parte para activar el sonido de alertas
+            </p>
+          )}
           <select
             data-testid="select-branch-filter"
             value={branch}
