@@ -390,7 +390,7 @@ export default function StaffDashboard() {
   const branchParam = branch !== "Todos" ? branch : undefined;
   const { data: incidents = [] } = useGetIncidents(
     { branch: branchParam },
-    { query: { queryKey: getGetIncidentsQueryKey({ branch: branchParam }), refetchInterval: 15000 } },
+    { query: { queryKey: getGetIncidentsQueryKey({ branch: branchParam }), refetchInterval: 3000, refetchIntervalInBackground: true } },
   );
 
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem("staff_sound") !== "0");
@@ -410,29 +410,7 @@ export default function StaffDashboard() {
     };
   }, [audioReady]);
 
-  // Real-time push from the server: ring immediately when a new incident is created.
-  const qc = useQueryClient();
-  const soundOnRef = useRef(soundOn);
-  soundOnRef.current = soundOn;
-  useEffect(() => {
-    if (!authed) return;
-    const es = new EventSource("/api/events/incidents");
-    es.addEventListener("incident", (e) => {
-      try {
-        const evt = JSON.parse((e as MessageEvent).data) as { id: number; branch: string };
-        if (seenIdsRef.current.has(evt.id)) return;
-        if (branch !== "Todos" && evt.branch !== branch) return;
-        seenIdsRef.current.add(evt.id);
-        if (soundOnRef.current) playAlertSound();
-        qc.invalidateQueries({ queryKey: ["/api/incidents"] });
-      } catch {
-        /* ignore malformed event */
-      }
-    });
-    return () => es.close();
-  }, [authed, branch, qc]);
-
-  // Fallback (if the live connection drops): detect new incidents on each poll.
+  // Play a sound when a new, unresolved incident (negative complaint) arrives.
   useEffect(() => {
     const key = branch;
     if (baselineKeyRef.current !== key) {

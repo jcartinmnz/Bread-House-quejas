@@ -4,7 +4,6 @@ import { db, submissionsTable, aiSolutionsTable, issueTagsTable } from "@workspa
 import { CreateSubmissionBody } from "@workspace/api-zod";
 import { isIncident } from "../lib/classify";
 import { generateSolution, generateTags } from "../lib/ai-solutions";
-import { incidentEvents, type NewIncidentEvent } from "../lib/incident-events";
 
 const router: IRouter = Router();
 
@@ -56,15 +55,6 @@ router.post("/submissions", async (req, res): Promise<void> => {
   res.status(201).json({ id: submission.id, isIncident: incident });
 
   if (incident) {
-    incidentEvents.emit("incident", {
-      id: submission.id,
-      branch,
-      tableNumber: tableNumber ?? null,
-      scoreProduct,
-      scoreService,
-      submittedAt: new Date(submission.submittedAt).toISOString(),
-    } satisfies NewIncidentEvent);
-
     Promise.all([
       generateSolution({
         branch,
