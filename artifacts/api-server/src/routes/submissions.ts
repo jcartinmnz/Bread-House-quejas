@@ -1,11 +1,48 @@
 import { Router, type IRouter } from "express";
-import { eq, and, sql } from "drizzle-orm";
-import { db, submissionsTable, aiSolutionsTable, issueTagsTable } from "@workspace/db";
+import { eq, and, sql, gte, lte, desc } from "drizzle-orm";
+import { db, submissionsTable } from "@workspace/db";
 import { CreateSubmissionBody } from "@workspace/api-zod";
 import { isIncident } from "../lib/classify";
-import { generateSolution, generateTags } from "../lib/ai-solutions";
+import { runIncidentSideEffects } from "../lib/incident-side-effects";
 
 const router: IRouter = Router();
+
+router.get("/submissions", async (req, res): Promise<void> => {
+  const branch = (req.query.branch as string) || null;
+  const from   = (req.query.from   as string) || null;
+  const to     = (req.query.to     as string) || null;
+  const limit  = Math.min(500, Number(req.query.limit) || 200);
+
+  const conditions = [];
+  if (branch) conditions.push(eq(submissionsTable.branch, branch));
+  if (from)   conditions.push(gte(submissionsTable.submittedAt, new Date(from)));
+  if (to) {
+    const toEnd = new Date(to);
+    toEnd.setHours(23, 59, 59, 999);
+    conditions.push(lte(submissionsTable.submittedAt, toEnd));
+  }
+
+  const rows = await db
+    .select({
+      id: submissionsTable.id,
+      branch: submissionsTable.branch,
+      tableNumber: submissionsTable.tableNumber,
+      frequency: submissionsTable.frequency,
+      scoreProduct: submissionsTable.scoreProduct,
+      scoreService: submissionsTable.scoreService,
+      waitAcceptable: submissionsTable.waitAcceptable,
+      suggestion: submissionsTable.suggestion,
+      isIncident: submissionsTable.isIncident,
+      sessionOrder: submissionsTable.sessionOrder,
+      submittedAt: submissionsTable.submittedAt,
+    })
+    .from(submissionsTable)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(desc(submissionsTable.submittedAt))
+    .limit(limit);
+
+  res.json(rows);
+});
 
 router.post("/submissions", async (req, res): Promise<void> => {
   const parsed = CreateSubmissionBody.safeParse(req.body);
@@ -55,35 +92,14 @@ router.post("/submissions", async (req, res): Promise<void> => {
   res.status(201).json({ id: submission.id, isIncident: incident });
 
   if (incident) {
-    Promise.all([
-      generateSolution({
-        branch,
-        tableNumber: tableNumber ?? null,
-        scoreProduct,
-        scoreService,
-        waitAcceptable,
-        suggestion,
-        minutesPending: 0,
-      }).then(async (sol) => {
-        if (sol) {
-          await db.insert(aiSolutionsTable).values({
-            submissionId: submission.id,
-            solutionText: sol.solutionText,
-            modelUsed: sol.modelUsed,
-            promptTokens: sol.promptTokens,
-            completionTokens: sol.completionTokens,
-          });
-        }
-      }),
-      generateTags(suggestion).then(async (tags) => {
-        if (tags.length > 0) {
-          await db.insert(issueTagsTable).values(
-            tags.map((tag) => ({ submissionId: submission.id, tag, autoTagged: true })),
-          );
-        }
-      }),
-    ]).catch((err) => {
-      req.log?.error?.({ err }, "Background AI processing failed");
+    runIncidentSideEffects({
+      id: submission.id,
+      branch,
+      tableNumber: tableNumber ?? null,
+      scoreProduct,
+      scoreService,
+      waitAcceptable,
+      suggestion,
     });
   }
 });

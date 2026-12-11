@@ -10,14 +10,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.95.0",
     "@types/qrcode": "^1.5.6",
+    "@vercel/functions": "^2.2.13",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
     "cookie-parser": "^1.4.7",
     "cors": "^2",
     "drizzle-orm": "catalog:",
     "express": "^5",
+    "openai": "6.37.0",
+    "pdf-lib": "1.17.1",
     "pino": "^9",
     "pino-http": "^10",
     "qrcode": "^1.5.4"

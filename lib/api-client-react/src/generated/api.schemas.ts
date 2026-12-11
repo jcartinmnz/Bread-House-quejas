@@ -25,6 +25,7 @@ export interface CreateSubmissionBody {
   scoreService: number;
   waitAcceptable: boolean;
   suggestion: string;
+  whatsappPhone?: string | null;
 }
 
 export interface SubmissionResult {

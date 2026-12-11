@@ -11,6 +11,7 @@ export const submissionsTable = pgTable("submissions", {
   scoreService: integer("score_service").notNull(),
   waitAcceptable: boolean("wait_acceptable").notNull(),
   suggestion: text("suggestion").notNull(),
+  whatsappPhone: varchar("whatsapp_phone", { length: 30 }),
   isIncident: boolean("is_incident").notNull().default(false),
   sessionOrder: integer("session_order").notNull().default(0),
   submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),

@@ -10,6 +10,7 @@ Full-stack restaurant feedback and incident management platform for a Costa Rica
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `VERCEL_TOKEN=... artifacts/api-server/deploy-vercel.sh --prod` — publish the API to Vercel (`breadhouse-api`) as a prebuilt function
 - Required env: `DATABASE_URL`, `SESSION_SECRET`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`, `AI_INTEGRATIONS_ANTHROPIC_API_KEY`
 
 ## Stack
@@ -48,6 +49,25 @@ Three views accessible from `/`:
 - **`/encuesta`** — Mobile-first customer survey form (6 steps: branch, frequency, product score, service score, wait time, comment). Detects incidents and notifies staff in real time.
 - **`/staff`** — Password-gated incident dashboard. Left sidebar lists active incidents sorted by priority. Right panel shows AI resolution suggestions, resolution form, and AI feedback rating.
 - **`/admin`** — Password-gated analytics. Trend charts, top issues bar chart, AI performance pie chart, CSV export, and `/admin/qr` for QR code generation.
+
+## WhatsApp notifications (Evolution API)
+
+Every submission classified as an incident sends a WhatsApp message to the admins (`artifacts/api-server/src/lib/whatsapp.ts`, client in `src/lib/evolution.ts`). It is skipped (with a warning in the logs) when not configured.
+
+- **Sender number:** linked by QR at `/api/whatsapp` (password-protected page, `src/routes/whatsapp.ts`), which also shows the connection state and sends a test message.
+- **Evolution API server:** runs on Railway (project `breadhouse-whatsapp`: services `evolution-api` v2.3.8 + `postgres`, both with volumes; public domain `evolution-api-production-870dbe22.up.railway.app`). Setup reference in `deploy/evolution-api/`. It cannot run on Vercel.
+
+Env vars on the API:
+
+- `EVOLUTION_API_URL` — public URL of the Evolution API server
+- `EVOLUTION_API_KEY` — the server's global `AUTHENTICATION_API_KEY` (secret)
+- `EVOLUTION_INSTANCE` — instance name (default `breadhouse`); created automatically from the QR page
+- `WHATSAPP_ADMIN_NUMBERS` — comma-separated numbers with country code that get every incident (e.g. `50688887777,50677776666`)
+- `WHATSAPP_ADMIN_NUMBERS_BY_BRANCH` — optional JSON with extra numbers per branch (e.g. `{"Cartago":"50611112222"}`)
+- `WHATSAPP_PANEL_PASSWORD` — password for the `/api/whatsapp` page (secret)
+- `STAFF_PANEL_URL` — optional link added to the message (e.g. `https://breadhouse-plataforma.vercel.app/staff`)
+
+On Vercel, `waitUntil` keeps the function alive until the messages are sent.
 
 ## User preferences
 

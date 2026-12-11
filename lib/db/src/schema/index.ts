@@ -4,3 +4,4 @@ export * from "./resolutions";
 export * from "./ai-feedback";
 export * from "./analytics";
 export * from "./issue-tags";
+export * from "./whatsapp-recipients";
