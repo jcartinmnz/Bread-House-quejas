@@ -2,8 +2,8 @@
 //
 // Required env vars:
 //   EVOLUTION_API_URL         Base URL of your Evolution API server, e.g. https://evo.example.com
-//   EVOLUTION_API_KEY         API key of the instance (or the global key)
-//   EVOLUTION_INSTANCE        Name of the instance connected to the WhatsApp number
+//   EVOLUTION_API_KEY         Global API key of the Evolution server (AUTHENTICATION_API_KEY)
+//   EVOLUTION_INSTANCE        Instance name (default "breadhouse"); link the number at /api/whatsapp
 //   WHATSAPP_ADMIN_NUMBERS    Comma-separated numbers that receive every incident,
 //                             with country code, e.g. "50688887777,50677776666"
 // Optional:
@@ -12,6 +12,7 @@
 //   STAFF_PANEL_URL           Link included in the message, e.g. https://breadhouse-plataforma.vercel.app/staff
 
 import { logger } from "./logger";
+import { getEvolutionConfig, sendText } from "./evolution";
 
 export type IncidentNotification = {
   id: number;
@@ -22,8 +23,6 @@ export type IncidentNotification = {
   waitAcceptable: boolean;
   suggestion: string;
 };
-
-const SEND_TIMEOUT_MS = 10_000;
 
 function parseNumbers(value: string | undefined | null): string[] {
   if (!value) return [];
@@ -65,28 +64,11 @@ export function buildIncidentMessage(i: IncidentNotification, panelUrl?: string)
   return lines.join("\n");
 }
 
-async function sendText(baseUrl: string, apiKey: string, instance: string, number: string, text: string) {
-  const url = `${baseUrl.replace(/\/+$/, "")}/message/sendText/${encodeURIComponent(instance)}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: apiKey },
-    // Evolution API v2 format.
-    body: JSON.stringify({ number, text }),
-    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-  });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`Evolution API responded ${res.status}: ${body.slice(0, 300)}`);
-  }
-}
-
 /** Sends the incident to every admin number. Never throws; failures are logged. */
 export async function notifyIncidentWhatsApp(incident: IncidentNotification): Promise<void> {
-  const baseUrl = process.env.EVOLUTION_API_URL;
-  const apiKey = process.env.EVOLUTION_API_KEY;
-  const instance = process.env.EVOLUTION_INSTANCE;
-  if (!baseUrl || !apiKey || !instance) {
-    logger.warn("WhatsApp notifications disabled: EVOLUTION_API_URL, EVOLUTION_API_KEY or EVOLUTION_INSTANCE missing");
+  const cfg = getEvolutionConfig();
+  if (!cfg) {
+    logger.warn("WhatsApp notifications disabled: EVOLUTION_API_URL or EVOLUTION_API_KEY missing");
     return;
   }
 
@@ -98,7 +80,7 @@ export async function notifyIncidentWhatsApp(incident: IncidentNotification): Pr
 
   const text = buildIncidentMessage(incident, process.env.STAFF_PANEL_URL);
   const results = await Promise.allSettled(
-    recipients.map((number) => sendText(baseUrl, apiKey, instance, number, text)),
+    recipients.map((number) => sendText(cfg, number, text)),
   );
 
   results.forEach((r, idx) => {

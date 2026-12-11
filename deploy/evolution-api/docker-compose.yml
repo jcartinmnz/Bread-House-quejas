@@ -1,0 +1,30 @@
+# Evolution API (WhatsApp) para las alertas de incidencias de Bread House.
+# Uso: copia .env.example a .env, completa los valores y ejecuta `docker compose up -d`.
+services:
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.3.8
+    restart: always
+    depends_on:
+      - evolution-postgres
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_CONNECTION_URI=postgresql://evolution:${POSTGRES_PASSWORD}@evolution-postgres:5432/evolution
+    volumes:
+      - evolution_instances:/evolution/instances
+
+  evolution-postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      - POSTGRES_DB=evolution
+      - POSTGRES_USER=evolution
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - evolution_postgres:/var/lib/postgresql/data
+
+volumes:
+  evolution_instances:
+  evolution_postgres:

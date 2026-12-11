@@ -51,16 +51,22 @@ Three views accessible from `/`:
 
 ## WhatsApp notifications (Evolution API)
 
-Every submission classified as an incident sends a WhatsApp message to the admins (`artifacts/api-server/src/lib/whatsapp.ts`). It is skipped silently (with a warning in the logs) when not configured. Env vars on the API:
+Every submission classified as an incident sends a WhatsApp message to the admins (`artifacts/api-server/src/lib/whatsapp.ts`, client in `src/lib/evolution.ts`). It is skipped (with a warning in the logs) when not configured.
 
-- `EVOLUTION_API_URL` — base URL of the Evolution API server (e.g. `https://evo.example.com`)
-- `EVOLUTION_API_KEY` — API key of the instance (secret)
-- `EVOLUTION_INSTANCE` — name of the instance connected to the WhatsApp number
+- **Sender number:** linked by QR at `/api/whatsapp` (password-protected page, `src/routes/whatsapp.ts`), which also shows the connection state and sends a test message.
+- **Evolution API server:** self-hosted, see `deploy/evolution-api/` (Docker, v2.3.8). It cannot run on Vercel.
+
+Env vars on the API:
+
+- `EVOLUTION_API_URL` — public URL of the Evolution API server
+- `EVOLUTION_API_KEY` — the server's global `AUTHENTICATION_API_KEY` (secret)
+- `EVOLUTION_INSTANCE` — instance name (default `breadhouse`); created automatically from the QR page
 - `WHATSAPP_ADMIN_NUMBERS` — comma-separated numbers with country code that get every incident (e.g. `50688887777,50677776666`)
 - `WHATSAPP_ADMIN_NUMBERS_BY_BRANCH` — optional JSON with extra numbers per branch (e.g. `{"Cartago":"50611112222"}`)
+- `WHATSAPP_PANEL_PASSWORD` — password for the `/api/whatsapp` page (secret)
 - `STAFF_PANEL_URL` — optional link added to the message (e.g. `https://breadhouse-plataforma.vercel.app/staff`)
 
-Uses the Evolution API v2 endpoint `POST /message/sendText/{instance}`. On Vercel, `waitUntil` keeps the function alive until the messages are sent.
+On Vercel, `waitUntil` keeps the function alive until the messages are sent.
 
 ## User preferences
 
