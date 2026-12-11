@@ -4,15 +4,17 @@
 //   EVOLUTION_API_URL         Base URL of your Evolution API server, e.g. https://evo.example.com
 //   EVOLUTION_API_KEY         Global API key of the Evolution server (AUTHENTICATION_API_KEY)
 //   EVOLUTION_INSTANCE        Instance name (default "breadhouse"); link the number at /api/whatsapp
+// Recipients are managed in the WhatsApp panel (/api/whatsapp, table whatsapp_recipients).
+// Optional extra numbers:
 //   WHATSAPP_ADMIN_NUMBERS    Comma-separated numbers that receive every incident,
 //                             with country code, e.g. "50688887777,50677776666"
-// Optional:
 //   WHATSAPP_ADMIN_NUMBERS_BY_BRANCH  JSON with extra numbers per branch, e.g.
 //                             {"Cartago":"50611112222","Escazú":"50633334444,50655556666"}
 //   STAFF_PANEL_URL           Link included in the message, e.g. https://breadhouse-plataforma.vercel.app/staff
 
 import { logger } from "./logger";
 import { getEvolutionConfig, sendText } from "./evolution";
+import { recipientsForBranch } from "./recipients";
 
 export type IncidentNotification = {
   id: number;
@@ -32,7 +34,8 @@ function parseNumbers(value: string | undefined | null): string[] {
     .filter((n) => n.length >= 8);
 }
 
-export function getRecipients(branch: string, env: NodeJS.ProcessEnv = process.env): string[] {
+/** Numbers from env vars (optional, kept for compatibility). */
+export function getEnvRecipients(branch: string, env: NodeJS.ProcessEnv = process.env): string[] {
   const numbers = parseNumbers(env.WHATSAPP_ADMIN_NUMBERS);
   const byBranchRaw = env.WHATSAPP_ADMIN_NUMBERS_BY_BRANCH;
   if (byBranchRaw) {
@@ -45,6 +48,17 @@ export function getRecipients(branch: string, env: NodeJS.ProcessEnv = process.e
     }
   }
   return [...new Set(numbers)];
+}
+
+/** Registered recipients for the branch (WhatsApp panel) plus env-var numbers. */
+export async function getIncidentRecipients(branch: string): Promise<string[]> {
+  let fromDb: string[] = [];
+  try {
+    fromDb = await recipientsForBranch(branch);
+  } catch (err) {
+    logger.error({ err }, "Could not load WhatsApp recipients from the database");
+  }
+  return [...new Set([...fromDb, ...getEnvRecipients(branch)])];
 }
 
 export function buildIncidentMessage(i: IncidentNotification, panelUrl?: string): string {
@@ -72,7 +86,7 @@ export async function notifyIncidentWhatsApp(incident: IncidentNotification): Pr
     return;
   }
 
-  const recipients = getRecipients(incident.branch);
+  const recipients = await getIncidentRecipients(incident.branch);
   if (recipients.length === 0) {
     logger.warn({ branch: incident.branch }, "WhatsApp notifications: no admin numbers configured");
     return;
