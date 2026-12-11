@@ -10,6 +10,7 @@ Full-stack restaurant feedback and incident management platform for a Costa Rica
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `VERCEL_TOKEN=... artifacts/api-server/deploy-vercel.sh --prod` — publish the API to Vercel (`breadhouse-api`) as a prebuilt function
 - Required env: `DATABASE_URL`, `SESSION_SECRET`, `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`, `AI_INTEGRATIONS_ANTHROPIC_API_KEY`
 
 ## Stack
