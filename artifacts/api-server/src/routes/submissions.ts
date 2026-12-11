@@ -4,6 +4,8 @@ import { db, submissionsTable, aiSolutionsTable, issueTagsTable } from "@workspa
 import { CreateSubmissionBody } from "@workspace/api-zod";
 import { isIncident } from "../lib/classify";
 import { generateSolution, generateTags } from "../lib/ai-solutions";
+import { notifyIncidentWhatsApp } from "../lib/whatsapp";
+import { waitUntil } from "@vercel/functions";
 
 const router: IRouter = Router();
 
@@ -55,7 +57,21 @@ router.post("/submissions", async (req, res): Promise<void> => {
   res.status(201).json({ id: submission.id, isIncident: incident });
 
   if (incident) {
-    Promise.all([
+    // On Vercel, waitUntil keeps the function alive until this background work
+    // finishes; on a regular Node server the promises simply run to completion.
+    waitUntil(
+      notifyIncidentWhatsApp({
+        id: submission.id,
+        branch,
+        tableNumber: tableNumber ?? null,
+        scoreProduct,
+        scoreService,
+        waitAcceptable,
+        suggestion,
+      }),
+    );
+
+    waitUntil(Promise.all([
       generateSolution({
         branch,
         tableNumber: tableNumber ?? null,
@@ -84,7 +100,7 @@ router.post("/submissions", async (req, res): Promise<void> => {
       }),
     ]).catch((err) => {
       req.log?.error?.({ err }, "Background AI processing failed");
-    });
+    }));
   }
 });
 

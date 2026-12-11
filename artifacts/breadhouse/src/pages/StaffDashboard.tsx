@@ -280,7 +280,7 @@ function DetailPanel({ id }: { id: number }) {
       </div>
 
       {/* AI Solution */}
-      <AISolutionCard solution={incident.aiSolution} />
+      <AISolutionCard solution={incident.aiSolution ?? null} />
 
       {/* Resolution form */}
       {!incident.isResolved && (

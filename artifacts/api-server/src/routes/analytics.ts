@@ -18,18 +18,25 @@ import {
 const router: IRouter = Router();
 
 router.get("/analytics/daily", async (req, res): Promise<void> => {
-  const query = GetAnalyticsDailyQueryParams.safeParse(req.query);
+  // Query-string dates arrive as text: convert them before validating.
+  const toDate = (v: unknown) => (typeof v === "string" && v ? new Date(v) : undefined);
+  const query = GetAnalyticsDailyQueryParams.safeParse({
+    ...req.query,
+    from: toDate(req.query.from),
+    to: toDate(req.query.to),
+  });
   const params = query.success ? query.data : {};
+  const toDay = (d: Date) => d.toISOString().slice(0, 10);
 
   const conditions = [];
   if (params.branch) {
     conditions.push(eq(analyticsDailyTable.branch, params.branch));
   }
   if (params.from) {
-    conditions.push(gte(analyticsDailyTable.date, params.from as string));
+    conditions.push(gte(analyticsDailyTable.date, toDay(params.from)));
   }
   if (params.to) {
-    conditions.push(lte(analyticsDailyTable.date, params.to as string));
+    conditions.push(lte(analyticsDailyTable.date, toDay(params.to)));
   }
 
   const rows = await db

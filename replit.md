@@ -49,6 +49,19 @@ Three views accessible from `/`:
 - **`/staff`** — Password-gated incident dashboard. Left sidebar lists active incidents sorted by priority. Right panel shows AI resolution suggestions, resolution form, and AI feedback rating.
 - **`/admin`** — Password-gated analytics. Trend charts, top issues bar chart, AI performance pie chart, CSV export, and `/admin/qr` for QR code generation.
 
+## WhatsApp notifications (Evolution API)
+
+Every submission classified as an incident sends a WhatsApp message to the admins (`artifacts/api-server/src/lib/whatsapp.ts`). It is skipped silently (with a warning in the logs) when not configured. Env vars on the API:
+
+- `EVOLUTION_API_URL` — base URL of the Evolution API server (e.g. `https://evo.example.com`)
+- `EVOLUTION_API_KEY` — API key of the instance (secret)
+- `EVOLUTION_INSTANCE` — name of the instance connected to the WhatsApp number
+- `WHATSAPP_ADMIN_NUMBERS` — comma-separated numbers with country code that get every incident (e.g. `50688887777,50677776666`)
+- `WHATSAPP_ADMIN_NUMBERS_BY_BRANCH` — optional JSON with extra numbers per branch (e.g. `{"Cartago":"50611112222"}`)
+- `STAFF_PANEL_URL` — optional link added to the message (e.g. `https://breadhouse-plataforma.vercel.app/staff`)
+
+Uses the Evolution API v2 endpoint `POST /message/sendText/{instance}`. On Vercel, `waitUntil` keeps the function alive until the messages are sent.
+
 ## User preferences
 
 _Populate as you build — explicit user instructions worth remembering across sessions._
