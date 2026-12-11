@@ -29,6 +29,7 @@ export const CreateSubmissionBody = zod.object({
   scoreService: zod.number().min(1).max(createSubmissionBodyScoreServiceMax),
   waitAcceptable: zod.boolean(),
   suggestion: zod.string(),
+  whatsappPhone: zod.string().nullish(),
 });
 
 /**
