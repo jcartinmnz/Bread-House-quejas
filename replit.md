@@ -55,7 +55,7 @@ Three views accessible from `/`:
 Every submission classified as an incident sends a WhatsApp message to the admins (`artifacts/api-server/src/lib/whatsapp.ts`, client in `src/lib/evolution.ts`). It is skipped (with a warning in the logs) when not configured.
 
 - **Sender number:** linked by QR at `/api/whatsapp` (password-protected page, `src/routes/whatsapp.ts`), which also shows the connection state and sends a test message.
-- **Evolution API server:** self-hosted, see `deploy/evolution-api/` (Docker, v2.3.8). It cannot run on Vercel.
+- **Evolution API server:** runs on Railway (project `breadhouse-whatsapp`: services `evolution-api` v2.3.8 + `postgres`, both with volumes; public domain `evolution-api-production-870dbe22.up.railway.app`). Setup reference in `deploy/evolution-api/`. It cannot run on Vercel.
 
 Env vars on the API:
 
